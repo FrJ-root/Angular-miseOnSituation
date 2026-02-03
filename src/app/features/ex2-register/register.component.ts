@@ -3,9 +3,10 @@ import { ReactiveFormsModule, FormBuilder, Validators, AbstractControl, Validati
 import { NgIf } from '@angular/common';
 
 function passwordMatchValidator(group: AbstractControl): ValidationErrors | null {
-  // TODO: Vérifier que password === confirmPassword
-  // Retourner null si OK, sinon { passwordMismatch: true }
-  return null;
+  const password = group.get('password')?.value;
+  const confirm = group.get('confirmPassword')?.value;
+
+  return password===confirm ?null :{ passwordMismatch: true};
 }
 
 @Component({
@@ -66,6 +67,7 @@ function passwordMatchValidator(group: AbstractControl): ValidationErrors | null
     </form>
 
     <!-- TODO: afficher preview JSON -->
+
   `,
 })
 export class RegisterComponent {
@@ -80,38 +82,43 @@ export class RegisterComponent {
   // - role: required
   // - terms: requiredTrue
 
-  form = this.fb.group({
-    fullName: [''],
-    email: [''],
-    passwordGroup: this.fb.group(
-      {
-        password: [''],
-        confirmPassword: [''],
+
+form = this.fb.group({
+  fullName: ['', [Validators.required, Validators.minLength(10)]],
+  email: ['', [Validators.required, Validators.email]],
+  passwordGroup: this.fb.group(
+    {
+      password: ['', [Validators.required, Validators.minLength(8)]],
+      confirmPassword: ['', Validators.required],
+    },
+    { validators: passwordMatchValidator }
+    // TODO: Ajouter { validators: ... }
+  ),
+  role: ['CLIENT', Validators.required],
+  terms: [false, Validators.requiredTrue],
+});
+
+
+   get passwordGroupTouched() {
+      const g = this.form.get('passwordGroup');
+      return !!g && (g.touched || g.dirty);
+    }
+
+    showError(control: string, err: string): boolean {
+      const c = this.form.get(control);
+      return !!c && (c.touched || c.dirty) && !!c.errors?.[err];
+    }
+
+    showNestedError(group: string, control: string, err: string): boolean {
+      const c = this.form.get(`${group}.${control}`);
+      return !!c && (c.touched || c.dirty) && !!c.errors?.[err];
+    }
+
+    submit() {
+      if (this.form.invalid) {
+        this.form.markAllAsTouched();
+        return;
       }
-      // TODO: Ajouter { validators: ... }
-    ),
-    role: ['CLIENT'],
-    terms: [false],
-  });
+    }
 
-  get passwordGroupTouched() {
-    const g = this.form.get('passwordGroup');
-    return !!g && (g.touched || g.dirty);
-  }
-
-  showError(control: string, err: string): boolean {
-    // TODO: Vérifier si le control a l'erreur 'err' et est touché/dirty
-    return false;
-  }
-
-  showNestedError(group: string, control: string, err: string): boolean {
-    // TODO: Pareil pour un champ imbriqué
-    return false;
-  }
-
-  submit() {
-    if (this.form.invalid) return;
-    // TODO: Afficher les valeurs du formulaire
-    alert('Formulaire valide ! Données : ' + JSON.stringify(this.form.value));
-  }
 }

@@ -12,5 +12,13 @@ export const roleGuard: CanActivateFn = (route: ActivatedRouteSnapshot) => {
   // TODO: Vérifier s'il est dans 'allowed'
   // Sinon return false (et rediriger eventuellement)
 
+    const role = auth.getRole();
+
+    if (!role || !allowed.includes(role)) {
+      router.navigateByUrl('/products');
+      return false;
+    }
+
+
   return true;
 };

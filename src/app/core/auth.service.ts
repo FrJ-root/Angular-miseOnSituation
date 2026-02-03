@@ -7,16 +7,17 @@ export class AuthService {
   private readonly roleKey = 'role';
 
   login(role: Role): void {
-    // TODO: Stocker le token et le role dans le localStorage
+    localStorage.setItem(this.tokenKey, 'secretToken');
+    localStorage.setItem(this.roleKey, role);
   }
 
   logout(): void {
-    // TODO: Supprimer le token et le role
+    localStorage.removeItem(this.tokenKey);
+    localStorage.removeItem(this.roleKey);
   }
 
   isAuthenticated(): boolean {
-    // TODO: Vérifier la présence du token
-    return false;
+    return !!localStorage.getItem(this.tokenKey);
   }
 
   getToken(): string | null {

@@ -1,13 +1,15 @@
 import { CanActivateFn, Router } from '@angular/router';
-import { inject } from '@angular/core';
 import { AuthService } from './auth.service';
+import { inject } from '@angular/core';
 
 export const authGuard: CanActivateFn = () => {
-  const auth = inject(AuthService);
-  const router = inject(Router);
+    const auth = inject(AuthService);
+    const router = inject(Router);
 
-  // TODO: Si non authentifié, rediriger vers login
-  // Sinon return true
+    if (!auth.isAuthenticated()) {
+      router.navigateByUrl('/login');
+      return false;
+    }
 
-  return true;
-};
+    return true;
+  };

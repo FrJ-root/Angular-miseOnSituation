@@ -24,11 +24,20 @@ import { AuthService, Role } from '../../core/auth.service';
   `,
 })
 export class LoginComponent {
+
   constructor(public auth: AuthService, private router: Router) { }
 
   login(role: Role) {
+      localStorage.setItem('token', 'secret');
     // TODO: Appeler auth.login(role)
     // TODO: Rediriger vers '/products'
+
+    // Implementation:
+
+      this.auth.login(role);
+      this.router.navigateByUrl('/products');
+
+
   }
 
   logout() {

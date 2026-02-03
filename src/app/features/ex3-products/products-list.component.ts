@@ -60,19 +60,25 @@ export class ProductsListComponent {
 
   load() {
     this.loading = true;
-    // TODO: appeler this.ps.getProducts(...)
-    // Mettre à jour this.items et this.total
-    // Gérer le loading = false à la fin
-    setTimeout(() => {
-      this.loading = false;
-    }, 500);
+    this.ps.getProducts(this.page, this.size).subscribe({
+      next: res => {
+        this.items = res.items.filter(p =>
+          p.title.toLowerCase().includes(this.filter.toLowerCase())
+        );
+        this.total = res.total;
+        this.loading = false;
+      },
+      error: () => (this.loading = false),
+    });
   }
 
   next() {
-    // TODO: Incrémenter page et recharger
+    this.page++;
+    this.load();
   }
 
   prev() {
-    // TODO: Décrémenter page et recharger
+    this.page--;
+    this.load();
   }
 }
